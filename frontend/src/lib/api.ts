@@ -51,7 +51,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   if (!res.ok) {
     const errorData = data as ApiErrorResponse | null;
     const message = errorData?.error?.message || `Request failed with status ${res.status}`;
-    const err = new Error(message) as Error & { code?: string; details?: any[] };
+    const err = new Error(message) as Error & { status: number; code?: string; details?: any[] };
+    err.status = res.status;
     err.code = errorData?.error?.code;
     err.details = errorData?.error?.details;
     throw err;
@@ -81,6 +82,18 @@ export const api = {
 
   getMe: () =>
     request<{ user: User | null }>('/auth/me'),
+
+  updateProfile: (name: string) =>
+    request<{ user: User }>('/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    }),
+
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ message: string }>('/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
 
   // Monitors
   getMonitors: () =>

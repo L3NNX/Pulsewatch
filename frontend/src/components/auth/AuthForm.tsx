@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,9 +16,10 @@ const loginSchema = z.object({
 });
 
 const registerSchema = z.object({
-  name: z.string().min(2, 'Alias must be at least 2 characters'),
+  name: z.string().trim().min(2, 'Alias must be at least 2 characters'),
   email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters')
+    .refine(value => new TextEncoder().encode(value).length <= 72, 'Password must be at most 72 bytes.'),
 });
 
 type AuthValues = {
@@ -32,6 +34,7 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const isLogin = mode === 'login';
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -52,15 +55,16 @@ export function AuthForm({ mode }: AuthFormProps) {
   const onSubmit = async (values: AuthValues) => {
     try {
       setServerError(null);
-      if (isLogin) {
-        await api.login({ email: values.email, password: values.password });
-      } else {
-        await api.register({
-          name: values.name || '',
-          email: values.email,
-          password: values.password,
-        });
-      }
+      const { user } = isLogin
+        ? await api.login({ email: values.email, password: values.password })
+        : await api.register({
+            name: values.name || '',
+            email: values.email,
+            password: values.password,
+          });
+
+      queryClient.clear();
+      queryClient.setQueryData(['currentUser'], { user });
 
       const params = new URLSearchParams(window.location.search);
       const callbackUrl = params.get('callbackUrl');
