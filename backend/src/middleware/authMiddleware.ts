@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from './errorHandler.js';
+import { sessionVersion } from '../services/authService.js';
 
 export interface AuthUser {
   id: string;
@@ -43,14 +44,18 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, name: true },
+      select: { id: true, email: true, name: true, createdAt: true, passwordHash: true },
     });
 
     if (!user) {
       throw new AppError('User account not found.', 401, 'USER_NOT_FOUND');
     }
 
-    req.user = user;
+    const { passwordHash, ...profile } = user;
+    if (decoded.version !== sessionVersion(passwordHash)) {
+      throw new AppError('Session expired. Please sign in again.', 401, 'INVALID_TOKEN');
+    }
+    req.user = profile;
     next();
   } catch (err) {
     next(err);
