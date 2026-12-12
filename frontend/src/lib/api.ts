@@ -36,6 +36,28 @@ export interface Monitor {
   checksCount24h?: number;
 }
 
+export interface StatusSettings {
+  title: string;
+  slug: string;
+  description: string;
+  isPublic: boolean;
+  monitorIds: string[];
+}
+
+export interface StatusReport {
+  title: string;
+  description: string | null;
+  updatedAt: string;
+  dates: string[];
+  monitors: {
+    name: string;
+    status: Monitor['status'];
+    uptime: number | null;
+    days: (number | null)[];
+  }[];
+  incidents: { name: string; startedAt: string; resolvedAt: string | null }[];
+}
+
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`/api${endpoint}`, {
     ...options,
@@ -43,7 +65,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
       'Content-Type': 'application/json',
       ...options.headers,
     },
-    credentials: 'include',
+    credentials: options.credentials ?? 'include',
   });
 
   const data = await res.json().catch(() => null);
@@ -94,6 +116,13 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
+
+  getStatusPage: () => request<{ page: StatusSettings | null }>('/status-page'),
+  saveStatusPage: (page: StatusSettings) =>
+    request<{ page: StatusSettings }>('/status-page', { method: 'PUT', body: JSON.stringify(page) }),
+  previewStatusPage: () => request<StatusReport>('/status-page?preview=true'),
+  getPublicStatus: (slug: string) =>
+    request<StatusReport>('/public/status/' + encodeURIComponent(slug), { credentials: 'omit', cache: 'no-store' }),
 
   // Monitors
   getMonitors: () =>

@@ -1,129 +1,48 @@
-import React from 'react';
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2, ExternalLink } from 'lucide-react';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { notFound } from 'next/navigation';
+import type { StatusReport } from '@/lib/api';
+import LiveStatus from './LiveStatus';
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
+type Props = { params: Promise<{ slug: string }> };
+
+const load = cache(async (slug: string): Promise<StatusReport | null> => {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 64) notFound();
+  const origin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:5000';
+  const response = await fetch(`${origin}/api/public/status/${slug}`, {
+    cache: 'no-store', signal: AbortSignal.timeout(12000),
+  }).catch(() => null);
+  if (response?.status === 404) notFound();
+  if (!response?.ok) return null;
+  return response.json();
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const report = await load((await params).slug);
+  if (!report) return { title: 'Status unavailable', robots: { index: false } };
+  const title = report.title + ' | PulseWatch Status';
+  const description = report.description || 'Service availability and recent incidents for ' + report.title;
+  return { title, description, openGraph: { title, description }, twitter: { title, description } };
 }
 
-export default async function PublicStatusPage({ params }: PageProps) {
+export default async function PublicStatusPage({ params }: Props) {
   const { slug } = await params;
-
-  const demoMonitors = [
-    { name: 'Production API Gateway (US-East)', uptime: '99.99%', status: 'UP' as const, latency: '38ms' },
-    { name: 'Authentication Service & Session Store', uptime: '100.0%', status: 'UP' as const, latency: '45ms' },
-    { name: 'Customer Facing Web Application', uptime: '99.95%', status: 'UP' as const, latency: '62ms' },
-    { name: 'Background Queue & Dispatch Workers', uptime: '100.0%', status: 'UP' as const, latency: '12ms' },
-  ];
-
+  const report = await load(slug);
   return (
-    <div className="min-h-screen bg-white text-[#171e19] flex flex-col justify-between font-satoshi selection:bg-[#ffe17c] selection:text-[#171e19]">
-      {/* Top Bar */}
-      <header className="border-b border-[#171e19]/10 bg-white/90 backdrop-blur-md sticky top-0 z-20">
-        <div className="mx-auto flex h-20 max-w-4xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center">
-            <span className="font-anton text-2xl uppercase text-[#171e19]">
-              {slug}<span className="text-[#ffe17c]">.</span>STATUS
-            </span>
-          </Link>
-          <Link
-            href="/"
-            className="text-xs font-satoshi font-bold text-[#171e19]/60 hover:text-[#171e19] transition-colors flex items-center gap-1.5 uppercase tracking-wider"
-          >
-            POWERED BY PULSEWATCH
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+    <div className="min-h-screen bg-white font-satoshi text-[#171e19] selection:bg-[#ffe17c]">
+      <header className="border-b border-black/10">
+        <div className="max-w-4xl mx-auto px-6 h-20 flex justify-between items-center gap-4">
+          <Link href="/" className="font-anton text-2xl uppercase">PulseWatch<span className="text-[#ffe17c]">.</span></Link>
+          <span className="text-xs font-bold uppercase tracking-wider">Service status</span>
         </div>
       </header>
-
-      {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-4xl px-6 py-12 space-y-10">
-        {/* Overall Status Banner */}
-        <div className="rounded-2xl border border-[#171e19]/10 bg-[#f8f9fa] p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-[#27c93f]/10 border border-[#27c93f]/20 flex items-center justify-center text-[#27c93f] shrink-0">
-              <CheckCircle2 className="h-7 w-7 stroke-[2]" />
-            </div>
-            <div>
-              <h1 className="font-anton text-3xl uppercase tracking-normal text-[#171e19]">
-                ALL SYSTEMS OPERATIONAL
-              </h1>
-              <p className="font-satoshi text-sm text-[#171e19]/70 mt-1">
-                Probes synchronized across distributed checkpoints. Zero active incidents reported.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#171e19] text-[#ffe17c] font-anton text-xs uppercase tracking-wider self-start sm:self-center">
-            <span className="h-2 w-2 rounded-full bg-[#27c93f] animate-pulse" />
-            LIVE TELEMETRY
-          </span>
-        </div>
-
-        {/* Monitored Services */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#171e19]/10">
-            <h2 className="font-anton text-2xl uppercase text-[#171e19]">
-              SERVICE AVAILABILITY &bull; PAST 90 DAYS
-            </h2>
-            <span className="font-satoshi text-xs font-bold text-[#171e19]/50 uppercase">
-              4 MONITORS
-            </span>
-          </div>
-
-          <div className="rounded-2xl border border-[#171e19]/10 bg-white divide-y divide-[#171e19]/5 shadow-sm overflow-hidden">
-            {demoMonitors.map((svc) => (
-              <div key={svc.name} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#f8f9fa] transition-colors">
-                <div>
-                  <span className="font-anton text-lg uppercase text-[#171e19] block">
-                    {svc.name}
-                  </span>
-                  <p className="text-xs text-[#171e19]/60 font-medium mt-1">
-                    Current Latency: <span className="font-bold text-[#171e19]">{svc.latency}</span>
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-6">
-                  {/* Visual 90-day mock bar */}
-                  <div className="hidden sm:flex items-center gap-1">
-                    {Array.from({ length: 30 }).map((_, i) => (
-                      <span
-                        key={i}
-                        className="h-6 w-1.5 rounded-full bg-[#27c93f] hover:scale-y-125 transition-transform"
-                        title="100% operational"
-                      />
-                    ))}
-                  </div>
-
-                  <div className="text-right">
-                    <span className="font-anton text-xl text-[#171e19]">
-                      {svc.uptime}
-                    </span>
-                    <p className="font-satoshi text-[10px] text-[#171e19]/50 uppercase font-bold">90D Consensus</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Recent Incidents Section */}
-        <div className="space-y-4">
-          <div className="pb-2 border-b border-[#171e19]/10">
-            <h2 className="font-anton text-2xl uppercase text-[#171e19]">
-              INCIDENT HISTORY
-            </h2>
-          </div>
-
-          <div className="rounded-2xl border border-[#171e19]/10 bg-[#f8f9fa] p-8 text-center text-sm font-satoshi text-[#171e19]/60 font-medium">
-            No outages or service degradation recorded over the last 90 days.
-          </div>
-        </div>
+      <main className="mx-auto max-w-4xl px-6 py-10">
+        {report ? <LiveStatus slug={slug} initial={report} /> :
+          <p role="alert">Service status is temporarily unavailable. <a className="underline" href={`/status/${slug}`}>Try again</a></p>}
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-[#171e19]/10 py-8 bg-[#f8f9fa] text-center font-satoshi text-xs text-[#171e19]/60">
-        <p>&copy; 2026 PulseWatch Inc. All systems monitored continuously.</p>
+      <footer className="border-t border-black/10 py-8 text-center text-xs">
+        Powered by <Link className="font-bold" href="/">PulseWatch</Link> ? Refreshes every 30 seconds
       </footer>
     </div>
   );
