@@ -96,6 +96,31 @@ export async function initDbAndSeed() {
 
       logger.info('Demo user and sample telemetry seeded: demo@pulsewatch.dev');
     }
+
+    // Only publish the original sample services on the shared demo route.
+    const demo = await prisma.user.findUnique({
+      where: { email: demoEmail },
+      select: { id: true, monitors: {
+        where: { OR: [
+          { name: 'Public API Gateway', url: 'https://httpbin.org/status/200' },
+          { name: 'Auth Service Health', url: 'https://api.github.com' },
+          { name: 'Payments Webhook Receiver', url: 'https://example.com/webhook' },
+        ] },
+        select: { id: true },
+      } },
+    });
+    if (demo && demo.monitors.length) {
+      await prisma.statusPage.upsert({
+        where: { userId: demo.id },
+        update: {},
+        create: {
+          userId: demo.id, slug: 'demo', title: 'PulseWatch Demo',
+          description: 'Example services monitored by PulseWatch. History includes sample checks.',
+          isPublic: true,
+          monitors: { create: demo.monitors.map(m => ({ monitorId: m.id })) },
+        },
+      });
+    }
   } catch (err) {
     logger.error({ err }, 'Error during DB initialization or seeding');
   }
