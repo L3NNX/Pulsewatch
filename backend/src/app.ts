@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 import authRoutes from './routes/authRoutes.js';
 import monitorRoutes from './routes/monitorRoutes.js';
+import statusPageRoutes from './routes/statusPageRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 
 export const app = express();
@@ -49,6 +50,7 @@ app.use('/api', apiRateLimiter);
 
 // API routes
 app.use('/api', healthRoutes);
+app.use('/api', statusPageRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/monitors', monitorRoutes);
 
