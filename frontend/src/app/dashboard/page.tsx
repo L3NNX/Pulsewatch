@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
+  ChevronLeft,
+  ChevronRight,
   Plus,
   RefreshCw,
   Search,
@@ -29,6 +31,8 @@ import { formatTimeAgo } from '@/lib/utils';
 export default function MonitorsPage() {
   const queryClient = useQueryClient();
 
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'UP' | 'DOWN' | 'PAUSED'>('ALL');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -89,6 +93,13 @@ export default function MonitorsPage() {
     const matchesStatus = statusFilter === 'ALL' || m.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const resultCount = filteredMonitors.length;
+  const pageCount = Math.max(1, Math.ceil(resultCount / pageSize));
+  // A deletion or a status change during polling can remove the last page.
+  const currentPage = Math.min(page, pageCount);
+  const start = (currentPage - 1) * pageSize;
+  const visibleMonitors = filteredMonitors.slice(start, start + pageSize);
 
   const totalMonitors = monitors.length;
   const operationalCount = monitors.filter((m) => m.status === 'UP').length;
@@ -178,7 +189,7 @@ export default function MonitorsPage() {
             type="text"
             placeholder="Search by name or URL..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="w-full rounded-xl border border-[#171e19]/15 bg-white pl-11 pr-4 py-3 text-sm font-satoshi text-[#171e19] placeholder:text-[#171e19]/40 focus:outline-none focus:border-[#171e19] shadow-xs"
           />
         </div>
@@ -187,7 +198,7 @@ export default function MonitorsPage() {
           {(['ALL', 'UP', 'DOWN', 'PAUSED'] as const).map((status) => (
             <button
               key={status}
-              onClick={() => setStatusFilter(status)}
+              onClick={() => { setStatusFilter(status); setPage(1); }}
               className={`px-4 py-2 text-xs font-satoshi font-bold rounded-lg transition-all duration-200 ${
                 statusFilter === status
                   ? 'bg-[#171e19] text-[#ffe17c] shadow-xs'
@@ -236,7 +247,7 @@ export default function MonitorsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#171e19]/5 font-satoshi">
-                {filteredMonitors.map((m) => (
+                {visibleMonitors.map((m) => (
                   <tr key={m.id} className="group hover:bg-[#f8f9fa]/70 transition-colors">
                     <td className="py-5 px-6">
                       <div className="flex flex-col">
@@ -260,6 +271,7 @@ export default function MonitorsPage() {
                     <td className="py-5 px-6"><StatusBadge status={m.status} /></td>
                     <td className="py-5 px-6">
                       <div className="space-y-1.5">
+                        {m.checksCount24h === 0 ? <span className="text-xs text-black/60">No data</span> : <>
                         <span className={`font-anton text-base tabular-nums ${
                           (m.uptime24h ?? 100) >= 99 ? 'text-green-600'
                             : (m.uptime24h ?? 100) >= 95 ? 'text-[#171e19]'
@@ -277,6 +289,7 @@ export default function MonitorsPage() {
                             style={{ width: `${m.uptime24h ?? 100}%` }}
                           />
                         </div>
+                        </>}
                       </div>
                     </td>
                     <td className="py-5 px-6 tabular-nums">
@@ -328,13 +341,53 @@ export default function MonitorsPage() {
             </table>
           </div>
         )}
+        {resultCount > 0 && (
+          <nav aria-label="Monitor pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 bg-[#f8f9fa] px-4 py-3 text-xs font-satoshi text-[#171e19] sm:px-6">
+            <span aria-live="polite" aria-atomic="true" className="tabular-nums">
+              {start + 1}&ndash;{start + visibleMonitors.length} of {resultCount} {resultCount === 1 ? 'monitor' : 'monitors'}
+            </span>
+            <label className="flex items-center gap-2 sm:ml-auto">
+              Rows per page
+              <select
+                value={pageSize}
+                onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}
+                className="h-9 rounded-lg border border-black/15 bg-white px-2 font-bold"
+              >
+                {[3, 5, 10].map(size => <option key={size}>{size}</option>)}
+              </select>
+            </label>
+            {pageCount > 1 && (
+              <div className="flex items-center gap-1">
+                <Button size="sm" variant="outline" aria-label="Previous page"
+                  disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
+                  <ChevronLeft size={16} />
+                </Button>
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map(number => (
+                  <Button key={number} size="sm" className="w-9" aria-label={`Page ${number}`}
+                    aria-current={currentPage === number ? 'page' : undefined}
+                    variant={currentPage === number ? 'primary' : 'ghost'}
+                    onClick={() => setPage(number)}>
+                    {number}
+                  </Button>
+                ))}
+                <Button size="sm" variant="outline" aria-label="Next page"
+                  disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>
+                  <ChevronRight size={16} />
+                </Button>
+              </div>
+            )}
+          </nav>
+        )}
       </div>
 
       {/* Modals */}
       <CreateMonitorModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSuccess={() => queryClient.invalidateQueries({ queryKey: ['monitors'] })}
+        onSuccess={() => {
+          setPage(1);
+          queryClient.invalidateQueries({ queryKey: ['monitors'] });
+        }}
       />
       {editingMonitor && (
         <EditMonitorModal
