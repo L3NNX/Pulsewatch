@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -251,9 +252,9 @@ export default function MonitorsPage() {
                   <tr key={m.id} className="group hover:bg-[#f8f9fa]/70 transition-colors">
                     <td className="py-5 px-6">
                       <div className="flex flex-col">
-                        <span className="font-anton text-base uppercase text-[#171e19] leading-tight">
-                          {m.name}
-                        </span>
+                        <Link href={`/dashboard/monitors/${m.id}`} className="inline-flex w-fit items-center gap-1 font-anton text-base uppercase text-[#171e19] leading-tight hover:underline">
+                          {m.name} <ChevronRight size={15} aria-hidden="true" />
+                        </Link>
                         <a
                           href={m.url}
                           target="_blank"

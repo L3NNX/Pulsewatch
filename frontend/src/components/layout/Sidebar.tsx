@@ -58,7 +58,7 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
 
   const isActive = (href: string, exact?: boolean) => {
-    if (exact) return pathname === href;
+    if (exact) return pathname === href || (href === '/dashboard' && pathname.startsWith('/dashboard/monitors/'));
     return pathname.startsWith(href);
   };
 
