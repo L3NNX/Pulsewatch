@@ -56,7 +56,9 @@ export async function handleGetMonitor(req: Request, res: Response, next: NextFu
   try {
     const id = req.params['id'];
     if (!id) { res.status(400).json({ error: { code: 'INVALID_ID', message: 'Monitor ID required' } }); return; }
-    const monitor = await getMonitorById(req.user!.id, id);
+    const range = z.enum(['24h', '7d', '30d']).default('24h').parse(req.query.range);
+    res.set('Cache-Control', 'private, no-store');
+    const monitor = await getMonitorById(req.user!.id, id, range);
     res.status(200).json({ monitor });
   } catch (err) {
     next(err);

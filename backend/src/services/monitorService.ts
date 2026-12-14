@@ -1,3 +1,4 @@
+import { historyWindow, monitorHistory, type HistoryRange } from './monitorHistory.js';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { validateUrlAgainstSsrf } from '../lib/ssrfGuard.js';
@@ -123,15 +124,18 @@ export async function checkMonitorNow(userId: string, monitorId: string) {
   return result;
 }
 
-export async function getMonitorById(userId: string, monitorId: string) {
+export async function getMonitorById(userId: string, monitorId: string, range: HistoryRange = '24h') {
+  const window = historyWindow(range);
   const monitor = await prisma.monitor.findUnique({
     where: { id: monitorId },
     include: {
       incidents: {
+        where: { OR: [{ resolvedAt: null }, { resolvedAt: { gte: window.start } }] },
         orderBy: { startedAt: 'desc' },
-        take: 5,
+        take: 20,
       },
       checks: {
+        where: { checkedAt: { gte: window.start, lt: window.end } },
         orderBy: { checkedAt: 'desc' },
         take: 20,
       },
@@ -155,6 +159,7 @@ export async function getMonitorById(userId: string, monitorId: string) {
   return {
     ...monitor,
     checks: serializedChecks,
+    history: await monitorHistory(monitor.id, window),
   };
 }
 
