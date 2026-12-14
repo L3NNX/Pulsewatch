@@ -36,6 +36,35 @@ export interface Monitor {
   checksCount24h?: number;
 }
 
+export type HistoryRange = '24h' | '7d' | '30d';
+
+interface Metrics {
+  total: number;
+  passed: number;
+  uptime: number | null;
+  responseTimeMs: number | null;
+}
+
+export interface MonitorDetail extends Monitor {
+  history: Metrics & { points: (Metrics & { from: string; to: string })[] };
+  checks: {
+    id: string;
+    checkedAt: string;
+    isSuccess: boolean;
+    statusCode: number | null;
+    responseTimeMs: number | null;
+    errorType: string | null;
+    errorMessage: string | null;
+  }[];
+  incidents: {
+    id: string;
+    status: 'OPEN' | 'RESOLVED';
+    startedAt: string;
+    resolvedAt: string | null;
+    cause: string | null;
+  }[];
+}
+
 export interface StatusSettings {
   title: string;
   slug: string;
@@ -128,8 +157,8 @@ export const api = {
   getMonitors: () =>
     request<{ monitors: Monitor[] }>('/monitors'),
 
-  getMonitor: (id: string) =>
-    request<{ monitor: Monitor & { checks: any[]; incidents: any[] } }>(`/monitors/${id}`),
+  getMonitor: (id: string, range: HistoryRange = '24h') =>
+    request<{ monitor: MonitorDetail }>(`/monitors/${encodeURIComponent(id)}?range=${range}`),
 
   createMonitor: (payload: {
     name: string;
