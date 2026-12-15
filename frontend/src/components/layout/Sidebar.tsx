@@ -30,7 +30,6 @@ export const sidebarLinks = [
     href: '/dashboard/incidents',
     label: 'Incidents',
     icon: AlertTriangle,
-    badge: 'AI',
   },
   {
     href: '/dashboard/alerts',

@@ -65,6 +65,26 @@ export interface MonitorDetail extends Monitor {
   }[];
 }
 
+export interface Incident {
+  id: string;
+  monitorId: string;
+  monitor: { name: string };
+  status: 'OPEN' | 'RESOLVED';
+  cause: string | null;
+  startedAt: string;
+  resolvedAt: string | null;
+  failedChecksCount: number;
+  aiSummary: string | null;
+  summarySource: 'AI' | 'TEMPLATE' | null;
+}
+
+export interface IncidentFilters {
+  status?: Incident['status'];
+  monitorId?: string;
+  search: string;
+  page: number;
+}
+
 export interface StatusSettings {
   title: string;
   slug: string;
@@ -145,6 +165,25 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
+
+  getIncidents: ({ page, status, monitorId, search }: IncidentFilters) => {
+    const query = new URLSearchParams({ page: String(page) });
+    if (status) query.set('status', status);
+    if (monitorId) query.set('monitorId', monitorId);
+    if (search) query.set('search', search);
+    return request<{
+      incidents: Incident[];
+      monitors: Pick<Monitor, 'id' | 'name'>[];
+      counts: Record<Incident['status'], number>;
+      matched: number;
+      page: number;
+      pages: number;
+    }>(`/incidents?${query}`);
+  },
+  getIncident: (id: string) => request<{
+    incident: Incident;
+    checks: Omit<MonitorDetail['checks'][number], 'id' | 'errorMessage'>[];
+  }>(`/incidents/${encodeURIComponent(id)}`),
 
   getStatusPage: () => request<{ page: StatusSettings | null }>('/status-page'),
   saveStatusPage: (page: StatusSettings) =>
