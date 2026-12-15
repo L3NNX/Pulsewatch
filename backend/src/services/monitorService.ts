@@ -237,10 +237,15 @@ export async function resumeMonitor(userId: string, monitorId: string) {
     throw new AppError('Access denied. You do not own this monitor.', 403, 'FORBIDDEN');
   }
 
+  // A paused outage must still reach the two-success recovery threshold.
+  const open = await prisma.incident.findFirst({
+    where: { monitorId, status: 'OPEN' },
+    select: { id: true },
+  });
   const updated = await prisma.monitor.update({
     where: { id: monitorId },
     data: {
-      status: MonitorStatus.PENDING,
+      status: open ? MonitorStatus.DOWN : MonitorStatus.PENDING,
       isActive: true,
       consecutiveFailures: 0,
       consecutiveSuccesses: 0,

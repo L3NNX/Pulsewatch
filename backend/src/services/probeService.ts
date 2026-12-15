@@ -87,6 +87,7 @@ export async function executeProbe(monitorId: string): Promise<ProbeResult> {
   // 3. Persist check and update monitor state
   try {
     await prisma.$transaction(async (tx) => {
+      const checkedAt = new Date();
       // Save Check record
       await tx.check.create({
         data: {
@@ -96,7 +97,7 @@ export async function executeProbe(monitorId: string): Promise<ProbeResult> {
           responseTimeMs,
           errorType,
           errorMessage,
-          checkedAt: new Date(),
+          checkedAt,
         },
       });
 
@@ -126,7 +127,7 @@ export async function executeProbe(monitorId: string): Promise<ProbeResult> {
             },
             data: {
               status: IncidentStatus.RESOLVED,
-              resolvedAt: new Date(),
+              resolvedAt: checkedAt,
             },
           });
         }
@@ -153,7 +154,8 @@ export async function executeProbe(monitorId: string): Promise<ProbeResult> {
                 monitorId: monitor.id,
                 status: IncidentStatus.OPEN,
                 cause: errorMessage || errorType || 'Check failed',
-                failedChecksCount: 1,
+                startedAt: checkedAt,
+                failedChecksCount: consecutiveFailures,
               },
             });
           }
