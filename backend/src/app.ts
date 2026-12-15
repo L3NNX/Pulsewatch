@@ -7,6 +7,7 @@ import { requestLogger } from './middleware/requestLogger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 import authRoutes from './routes/authRoutes.js';
+import incidentRoutes from './routes/incidentRoutes.js';
 import monitorRoutes from './routes/monitorRoutes.js';
 import statusPageRoutes from './routes/statusPageRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
@@ -53,6 +54,7 @@ app.use('/api', healthRoutes);
 app.use('/api', statusPageRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/monitors', monitorRoutes);
+app.use('/api/incidents', incidentRoutes);
 
 // Catch-all 404 for unknown /api routes
 app.all('/api/*', (req, res) => {
