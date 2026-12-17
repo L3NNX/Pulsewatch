@@ -2,6 +2,7 @@
 FROM node:20-alpine AS builder
 
 WORKDIR /app
+RUN apk add --no-cache openssl
 
 # Copy package files first (better Docker caching)
 COPY package.json package-lock.json* ./
@@ -14,17 +15,14 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src/
 
-# Build TypeScript → JavaScript
-RUN npx tsc
-
-# Generate Prisma client
-RUN npx prisma generate
-
+# Generate the client before type checking.
+RUN npx prisma generate && npm run build
 
 # ── Stage 2: Production ──
 FROM node:20-alpine AS runner
 
 WORKDIR /app
+RUN apk add --no-cache openssl
 
 # Install only production dependencies
 COPY package.json package-lock.json* ./
