@@ -12,7 +12,7 @@ router.get('/health', (_req: Request, res: Response) => {
   });
 });
 
-// Readiness probe (DB + Redis check)
+// Readiness probe (application schema check)
 router.get('/ready', async (_req: Request, res: Response) => {
   const checks: Record<string, string> = {
     database: 'unknown',
@@ -21,10 +21,10 @@ router.get('/ready', async (_req: Request, res: Response) => {
   let isReady = true;
 
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$queryRaw`SELECT 1 FROM "monitors" LIMIT 1`;
     checks.database = 'healthy';
-  } catch (err: any) {
-    checks.database = `unhealthy: ${err.message}`;
+  } catch {
+    checks.database = 'unhealthy';
     isReady = false;
   }
 
