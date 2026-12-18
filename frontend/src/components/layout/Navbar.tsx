@@ -59,7 +59,7 @@ export function Navbar({ user: propUser }: NavbarProps) {
     { href: '#features', label: 'Features' },
     { href: '#problem-solution', label: 'Why PulseWatch' },
     { href: '#how-it-works', label: 'How It Works' },
-    { href: '#testimonials', label: 'Reviews' },
+    { href: '#examples', label: 'Examples' },
   ];
 
   return (
@@ -74,7 +74,7 @@ export function Navbar({ user: propUser }: NavbarProps) {
         </Link>
 
         {/* Center: Context-aware nav links */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-8">
           {isLandingPage && landingLinks.map((link) => (
             <a
               key={link.href}
@@ -159,7 +159,7 @@ export function Navbar({ user: propUser }: NavbarProps) {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-4">
               <Link
                 href="/login"
                 className="font-satoshi text-sm font-medium text-[#171e19]/80 hover:text-[#171e19] transition-colors"
@@ -177,6 +177,7 @@ export function Navbar({ user: propUser }: NavbarProps) {
 
           {/* Mobile hamburger */}
           <button
+            aria-expanded={mobileOpen} aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen(!mobileOpen)}
             className="md:hidden p-2 rounded-lg hover:bg-[#f8f9fa] transition-colors"
           >

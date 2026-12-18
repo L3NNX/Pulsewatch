@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -41,6 +41,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   const {
     register,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<AuthValues>({
@@ -51,6 +52,19 @@ export function AuthForm({ mode }: AuthFormProps) {
       password: '',
     },
   });
+
+  useEffect(() => {
+    if (isLogin) return;
+    try {
+      const email = sessionStorage.getItem('signupEmail');
+      if (email) {
+        sessionStorage.removeItem('signupEmail');
+        setValue('email', email);
+      }
+    } catch {
+      // The email field remains editable without session storage.
+    }
+  }, [isLogin, setValue]);
 
   const onSubmit = async (values: AuthValues) => {
     try {

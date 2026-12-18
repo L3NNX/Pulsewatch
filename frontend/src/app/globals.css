@@ -27,6 +27,39 @@
 }
 
 /* Typography Utilities */
+.landing section[id] {
+  scroll-margin-top: 4rem;
+}
+
+.landing :is(a, button, input):focus-visible {
+  outline: 3px solid #926600;
+  outline-offset: 3px;
+}
+
+.landing nav a {
+  background: linear-gradient(#ffe17c, #ffe17c) left bottom / 0 2px no-repeat;
+  transition: background-size 180ms ease-out, color 180ms ease-out;
+}
+
+.landing nav a:is(:hover, :focus-visible) {
+  background-size: 100% 2px;
+}
+
+@media (max-width: 639px) {
+  .landing h1 {
+    font-size: min(13vw, 60px);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing *, .landing *::before, .landing *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .font-anton {
   font-family: 'Anton', impact, sans-serif;
   letter-spacing: 0.01em;

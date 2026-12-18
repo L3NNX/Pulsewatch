@@ -9,21 +9,20 @@ const siteUrl =
 
 export const metadata: Metadata = {
   title: 'PulseWatch | Know Before Your Users Do',
-  description:
-    'High-precision uptime monitoring with automated AI postmortems and public status pages for modern SaaS teams.',
+  description: 'Monitor websites and APIs, review incidents, and share uptime on a public status page.',
   keywords: ['uptime monitoring', 'status page', 'incident management', 'health checks'],
   authors: [{ name: 'PulseWatch' }],
   metadataBase: new URL(siteUrl),
   openGraph: {
     title: 'PulseWatch | Know Before Your Users Do',
-    description: 'Stop relying on angry customer tweets. PulseWatch executes high-precision health checks and writes AI incident postmortems in 2 seconds.',
+    description: 'Monitor websites and APIs, review incidents, and share uptime on a public status page.',
     siteName: 'PulseWatch',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PulseWatch | Know Before Your Users Do',
-    description: 'High-precision uptime monitoring with zero alert flapping.',
+    description: 'Monitor websites and APIs, review incidents, and share uptime on a public status page.',
   },
 };
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import styles from './auth.module.css';
 
 const posterSteps = [
   { num: '01', text: 'Point a probe at any URL' },
@@ -10,9 +11,9 @@ const posterSteps = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] bg-white text-[#171e19] font-satoshi">
+    <div className={`${styles.viewport} w-full grid grid-rows-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] bg-white text-[#171e19] font-satoshi`}>
       {/* Left: Form Column */}
-      <div className="flex flex-col justify-between gap-10 px-6 py-8 sm:px-12 sm:py-12 xl:px-16 bg-white">
+      <div className={`${styles.panel} flex flex-col justify-between min-w-0 overflow-y-auto px-6 sm:px-12 xl:px-16 bg-white`}>
         {/* Top bar */}
         <div className="flex items-center justify-between gap-4">
           <Link
@@ -49,7 +50,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* Center form slot */}
-        <div className="w-full max-w-[400px] mx-auto lg:mx-0 my-auto">
+        <div className="w-full shrink-0 max-w-[400px] mx-auto lg:mx-0 my-auto">
           {children}
         </div>
 
@@ -62,7 +63,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Right: Yellow Poster Column */}
       <aside
         aria-label="PulseWatch highlights"
-        className="relative overflow-hidden bg-[#ffe17c] px-6 py-10 sm:px-12 sm:py-14 xl:px-16 flex flex-col justify-between gap-10"
+        className={`${styles.panel} relative overflow-hidden bg-[#ffe17c] px-12 xl:px-16 hidden lg:flex flex-col justify-between`}
       >
         {/* Background watermark */}
         <div
@@ -82,7 +83,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* Poster Hero & Numbered Steps */}
         <div className="relative flex flex-col gap-7">
-          <h2 className="font-anton font-normal text-5xl sm:text-7xl xl:text-[102px] leading-[0.94] uppercase tracking-[0.01em] text-[#171e19]">
+          <h2 className={`${styles.posterTitle} font-anton font-normal leading-[0.94] uppercase tracking-[0.01em] text-[#171e19]`}>
             Start monitoring in
             <br />
             under 60 seconds.

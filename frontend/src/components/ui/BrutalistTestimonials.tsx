@@ -1,8 +1,8 @@
 import React from 'react';
-import { Star } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface ReviewItem {
+interface MonitorExample {
   name: string;
   role: string;
   quote: string;
@@ -10,33 +10,24 @@ interface ReviewItem {
 }
 
 export function BrutalistTestimonials() {
-  const reviews: ReviewItem[] = [
+  const examples: MonitorExample[] = [
     {
-      name: 'SARAH CONNOR',
-      role: 'Staff DevOps Lead, HyperScale',
-      quote:
-        'PulseWatch replaced our $400/month Statuspage + Pingdom setup in a single morning. The 3-strike threshold stopped all false 3 AM paging alerts.',
-      avatarText: 'SC',
+      name: 'Storefront', role: 'GET /products', avatarText: '01',
+      quote: 'Your homepage loads, but the product catalog times out. Check the catalog directly so you can see when shoppers lose access.',
     },
     {
-      name: 'DEVIN LIANG',
-      role: 'Founder & Solo Indie Hacker',
-      quote:
-        'The automated AI postmortems alone are worth gold. When our payment webhook proxy died, it drafted the incident explanation in 2.1 seconds.',
-      avatarText: 'DL',
+      name: 'Sign in', role: 'GET /login', avatarText: '02',
+      quote: 'A deploy breaks the login page. Track its response code and see how long the error lasts after the release.',
     },
     {
-      name: 'MARCUS VANCE',
-      role: 'Head of Reliability, FinRelay',
-      quote:
-        'Zero-leak public status pages were non-negotiable for our compliance audits. PulseWatch gives us pure enterprise hygiene on free-tier speed.',
-      avatarText: 'MV',
+      name: 'Payments', role: 'GET /health', avatarText: '03',
+      quote: 'Check the payment service through a read-only health endpoint. You can monitor availability without placing a test order.',
     },
   ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center max-w-7xl mx-auto px-6 lg:px-8">
-      {reviews.map((rev, idx) => {
+      {examples.map((example, idx) => {
         const isCenter = idx === 1;
 
         return (
@@ -50,14 +41,8 @@ export function BrutalistTestimonials() {
             )}
           >
             <div>
-              {/* 5 star icons in #ffe17c */}
-              <div className="flex items-center gap-1.5 mb-6">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-5 w-5 fill-[#ffe17c] text-[#ffe17c]"
-                  />
-                ))}
+              <div className="flex items-center gap-2 mb-6 font-mono text-xs">
+                <Activity size={20} className={isCenter ? 'text-yellow' : 'text-charcoal'} /> {example.role}
               </div>
 
               {/* Satoshi-medium body text (lg) */}
@@ -67,7 +52,7 @@ export function BrutalistTestimonials() {
                   isCenter ? 'text-white' : 'text-[#171e19]'
                 )}
               >
-                "{rev.quote}"
+                {example.quote}
               </p>
             </div>
 
@@ -84,7 +69,7 @@ export function BrutalistTestimonials() {
                   isCenter ? 'bg-[#ffe17c] text-[#171e19]' : 'bg-[#171e19] text-white'
                 )}
               >
-                {rev.avatarText}
+                {example.avatarText}
               </div>
               <div>
                 <h4
@@ -93,7 +78,7 @@ export function BrutalistTestimonials() {
                     isCenter ? 'text-white' : 'text-[#171e19]'
                   )}
                 >
-                  {rev.name}
+                  {example.name}
                 </h4>
                 <p
                   className={cn(
@@ -101,7 +86,7 @@ export function BrutalistTestimonials() {
                     isCenter ? 'text-[#b7c6c2]' : 'text-[#171e19]/60'
                   )}
                 >
-                  {rev.role}
+                  Example monitor
                 </p>
               </div>
             </div>
