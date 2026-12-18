@@ -10,7 +10,7 @@ web
 
 Monorepo (`/frontend`, `/backend`, `docker-compose.yml`):
 - **Frontend**: Next.js 15 (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form + Zod, Recharts
-- **Backend**: Node.js, Express, TypeScript, Prisma ORM (PostgreSQL / Neon), BullMQ v5 (Redis Cloud), Zod, Pino structured logger, Vitest + Supertest
+- **Backend**: Node.js, Express, TypeScript, Prisma ORM (PostgreSQL / Supabase), BullMQ v5 (Redis Cloud), Zod, Pino structured logger, Vitest + Supertest
 - **Infrastructure / Deployment**: Docker Compose (local), Vercel (frontend), Render / VM (backend & worker), GitHub Actions CI/CD
 
 ## Users
