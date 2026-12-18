@@ -4,18 +4,20 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { StatusReport } from '@/lib/api';
 import LiveStatus from './LiveStatus';
+import deployment from '../../../../vercel.json';
 
 type Props = { params: Promise<{ slug: string }> };
 
 const load = cache(async (slug: string): Promise<StatusReport | null> => {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 64) notFound();
-  const origin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:5000';
-  const response = await fetch(`${origin}/api/public/status/${slug}`, {
+  const origin = process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    (process.env.VERCEL ? new URL(deployment.rewrites[0].destination).origin : 'http://localhost:5000');
+  const response = await fetch(`${origin.replace(/\/+$/, '')}/api/public/status/${slug}`, {
     cache: 'no-store', signal: AbortSignal.timeout(12000),
   }).catch(() => null);
   if (response?.status === 404) notFound();
   if (!response?.ok) return null;
-  return response.json();
+  return response.json().catch(() => null);
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -38,11 +40,10 @@ export default async function PublicStatusPage({ params }: Props) {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-6 py-10">
-        {report ? <LiveStatus slug={slug} initial={report} /> :
-          <p role="alert">Service status is temporarily unavailable. <a className="underline" href={`/status/${slug}`}>Try again</a></p>}
+        <LiveStatus slug={slug} initial={report} />
       </main>
       <footer className="border-t border-black/10 py-8 text-center text-xs">
-        Powered by <Link className="font-bold" href="/">PulseWatch</Link> ? Refreshes every 30 seconds
+        Powered by <Link className="font-bold" href="/">PulseWatch</Link> · Refreshes every 30 seconds
       </footer>
     </div>
   );

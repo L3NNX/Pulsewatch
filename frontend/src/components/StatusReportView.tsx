@@ -38,7 +38,7 @@ export default function StatusReportView({ report }: { report: StatusReport }) {
         </div>
       </div>
       <section>
-        <h2 className="font-anton text-2xl uppercase mb-4">Service availability ? 30 days</h2>
+        <h2 className="font-anton text-2xl uppercase mb-4">Service availability · 30 days</h2>
         <div className="rounded-2xl border border-black/10 divide-y divide-black/10">
           {!monitors.length && <p className="p-6">There are no services to display.</p>}
           {monitors.map((m, i) => (
@@ -49,7 +49,7 @@ export default function StatusReportView({ report }: { report: StatusReport }) {
               </div>
               <div className="flex gap-1 mt-4 mb-2">
                 {m.days.map((n, d) => {
-                  const label = dates[d] + ' ? ' + percent(n);
+                  const label = dates[d] + ' · ' + percent(n);
                   return <span key={d} title={label} role="img" aria-label={label}
                     className={`flex-1 h-7 rounded-sm ${n === null ? 'bg-neutral-200' : n === 100 ? 'bg-green-500' : n === 0 ? 'bg-red-500' : 'bg-amber-400'}`} />;
                 })}
@@ -75,7 +75,7 @@ export default function StatusReportView({ report }: { report: StatusReport }) {
                 </span>
               </div>
               <p className="mt-1 text-black/60">Started {timestamp(incident.startedAt)}
-                {incident.resolvedAt && ' ? Resolved ' + timestamp(incident.resolvedAt)}</p>
+                {incident.resolvedAt && ' · Resolved ' + timestamp(incident.resolvedAt)}</p>
             </article>
           ))}
         </div>
