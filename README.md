@@ -94,7 +94,9 @@ flowchart LR
     class Target,DB external
 ```
 
-The [scheduler](backend/src/server.ts) scans for due monitors every 15 seconds. Each account can configure up to ten monitors with a minimum interval of 60 seconds. The default is five minutes.
+The [scheduler](backend/src/server.ts) scans for due monitors every minute. Each account can configure up to ten monitors with a minimum interval of 60 seconds. The default and demo intervals are five minutes.
+
+At midnight UTC the backend keeps today's and yesterday's individual checks and combines older checks into hourly totals for the 7-day and 30-day charts. It discards summaries older than 30 days at that cutoff. Incident history stays intact. Startup also runs the same cleanup to catch up after downtime.
 
 | Component | Implementation |
 | --- | --- |

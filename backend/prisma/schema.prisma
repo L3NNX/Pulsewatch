@@ -83,6 +83,7 @@ model Monitor {
 
   user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   checks                Check[]
+  checkHours            CheckHour[]
   incidents             Incident[]
   statusPageMonitors    StatusPageMonitor[]
 
@@ -104,6 +105,19 @@ model Check {
 
   @@index([monitorId, checkedAt(sort: Desc)])
   @@map("checks")
+}
+
+model CheckHour {
+  monitorId String   @map("monitor_id")
+  checkedAt DateTime @map("checked_at")
+  total     Int
+  passed    Int
+  timed     Int
+  elapsed   BigInt
+  monitor   Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@id([monitorId, checkedAt])
+  @@map("check_hours")
 }
 
 model Incident {

@@ -4,6 +4,7 @@ import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
 import { initDbAndSeed } from './lib/dbInit.js';
 import { runActiveProbesCycle } from './services/probeService.js';
+import { runDailyCleanup } from './services/checkRetention.js';
 
 let probeInterval: NodeJS.Timeout | null = null;
 
@@ -17,13 +18,12 @@ async function bootstrap() {
       `🚀 PulseWatch API server running on http://localhost:${env.PORT}`
     );
 
-    // Initial probe cycle
-    runActiveProbesCycle().catch((err) => logger.error({ err }, 'Initial probe cycle failed'));
-
-    // Periodic probe cycle every 15s to catch any due monitors
-    probeInterval = setInterval(() => {
+    function tick() {
       runActiveProbesCycle().catch((err) => logger.error({ err }, 'Periodic probe cycle failed'));
-    }, 15000);
+      runDailyCleanup().catch((err) => logger.error({ err }, 'Daily check cleanup failed'));
+    }
+    tick();
+    probeInterval = setInterval(tick, 60_000);
   });
 
   // Graceful shutdown

@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { historySamples } from './checkRetention.js';
 
 const HOUR = 3_600_000;
 const windows = {
@@ -36,11 +37,11 @@ export async function monitorHistory(monitorId: string, window: ReturnType<typeo
   // Use half-open intervals so every check contributes to exactly one interval.
   const rows = await prisma.$queryRaw<Bucket[]>`
     SELECT floor((extract(epoch FROM checked_at) * 1000 - ${start.getTime()}) / ${width})::int AS slot,
-           count(*)::int AS total,
-           count(*) FILTER (WHERE is_success)::int AS passed,
-           count(response_time_ms)::int AS timed,
-           coalesce(sum(response_time_ms), 0)::float8 AS elapsed
-    FROM checks
+           sum(total)::int AS total,
+           sum(passed)::int AS passed,
+           sum(timed)::int AS timed,
+           sum(elapsed)::float8 AS elapsed
+    FROM ${historySamples}
     WHERE monitor_id = ${monitorId} AND checked_at >= ${start} AND checked_at < ${end}
     GROUP BY 1`;
 

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { historySamples } from './checkRetention.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -72,8 +73,8 @@ async function dailyHistory(ids: string[], start: Date, now: Date) {
   if (hit && hit.expires > now.getTime()) return hit.rows;
   const rows = await prisma.$queryRaw<Day[]>`
     SELECT monitor_id AS id, to_char(checked_at, 'YYYY-MM-DD') AS date,
-           count(*)::int AS total, count(*) FILTER (WHERE is_success)::int AS passed
-    FROM checks WHERE monitor_id IN (${Prisma.join(ids)})
+           sum(total)::int AS total, sum(passed)::int AS passed
+    FROM ${historySamples} WHERE monitor_id IN (${Prisma.join(ids)})
       AND checked_at >= ${start} AND checked_at <= ${now}
     GROUP BY monitor_id, 2`;
   if (historyCache.size >= 128) historyCache.delete(historyCache.keys().next().value!);

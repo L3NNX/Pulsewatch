@@ -12,7 +12,7 @@ export interface ProbeResult {
   errorMessage?: string;
 }
 
-export async function executeProbe(monitorId: string): Promise<ProbeResult> {
+export async function executeProbe(monitorId: string, startedAt = new Date()): Promise<ProbeResult> {
   const monitor = await prisma.monitor.findUnique({
     where: { id: monitorId },
   });
@@ -180,7 +180,8 @@ export async function executeProbe(monitorId: string): Promise<ProbeResult> {
           status: nextStatus,
           consecutiveSuccesses,
           consecutiveFailures,
-          lastCheckedAt: new Date(),
+          // Measure cadence from dispatch so network latency doesn't add a whole tick.
+          lastCheckedAt: startedAt,
           lastStatusChangeAt: statusChanged ? new Date() : undefined,
         },
       });
@@ -209,11 +210,12 @@ export async function executeProbe(monitorId: string): Promise<ProbeResult> {
  */
 export async function runActiveProbesCycle(): Promise<number> {
   try {
+    const now = Date.now();
     const activeMonitors = await prisma.monitor.findMany({
       where: { isActive: true },
+      select: { id: true, lastCheckedAt: true, intervalSeconds: true },
     });
 
-    const now = Date.now();
     let probedCount = 0;
 
     for (const monitor of activeMonitors) {
@@ -224,7 +226,7 @@ export async function runActiveProbesCycle(): Promise<number> {
       if (!monitor.lastCheckedAt || now - lastCheckTime >= intervalMs) {
         probedCount++;
         // Execute probe asynchronously without blocking other probes
-        executeProbe(monitor.id).catch((err) => {
+        executeProbe(monitor.id, new Date(now)).catch((err) => {
           logger.error({ err, monitorId: monitor.id }, 'Probe cycle failure');
         });
       }
