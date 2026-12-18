@@ -60,7 +60,7 @@ Initialize the empty local database and start the API and web app together.
 
 ```sh
 cd backend
-npx prisma db push
+npx prisma migrate deploy
 cd ..
 npm run dev
 ```

@@ -5,15 +5,6 @@ import { HttpMethod, MonitorStatus } from '@prisma/client';
 
 export async function initDbAndSeed() {
   try {
-    // 1. Create partial unique index on incidents: UNIQUE (monitor_id) WHERE status = 'OPEN'
-    await prisma.$executeRawUnsafe(`
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_one_open_per_monitor 
-      ON incidents (monitor_id) 
-      WHERE status = 'OPEN';
-    `);
-    logger.info('Database partial unique index verified: idx_incidents_one_open_per_monitor');
-
-    // 2. Check if demo user exists
     const demoEmail = 'demo@pulsewatch.dev';
     const existing = await prisma.user.findUnique({ where: { email: demoEmail } });
 
